@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Рационал теңсіздіктер: Интерактивті алаң</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMath()"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: rgba(255, 255, 255, 0.98);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.4);
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(ellipse at top, #1e3a5f 0%, var(--bg-primary) 60%);
+            color: #f8fafc;
+        }
+
+        /* Бас тақырып */
+        .header {
+            text-align: center;
+            padding: 15px 20px;
+            background: linear-gradient(90deg, transparent, rgba(59,130,246,0.15), transparent);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .header h1 {
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: clamp(0.9rem, 1.8vw, 1.2rem);
+            color: rgba(255,255,255,0.7);
+            margin-top: 5px;
+        }
+
+        /* Негізгі контейнер */
+        .main-container {
+            height: calc(100vh - 80px);
+            padding: 15px 20px 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+            padding-bottom: 10px;
+        }
+
+        /* Карточка стилі */
+        .card {
+            background: var(--bg-card);
+            padding: 22px 25px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            border-top: 5px solid var(--accent-blue);
+            color: var(--text-primary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: cardAppear 0.4s ease backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green), var(--accent-blue));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+        }
+
+        .card:hover::before { opacity: 1; }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; border-top-color: #60a5fa; }
+        .card:nth-child(2) { animation-delay: 0.15s; border-top-color: #8b5cf6; }
+        .card:nth-child(3) { animation-delay: 0.2s; border-top-color: #ec4899; }
+        .card:nth-child(4) { animation-delay: 0.25s; border-top-color: #10b981; }
+        .card:nth-child(5) { animation-delay: 0.3s; border-top-color: #f59e0b; }
+        .card:nth-child(6) { animation-delay: 0.35s; border-top-color: #3b82f6; }
+
+        .pair-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            color: var(--accent-blue);
+            margin-bottom: 18px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(59,130,246,0.05));
+            border-radius: 12px;
+            border: 1px solid rgba(59,130,246,0.3);
+        }
+
+        .pair-badge::before {
+            content: '🎯';
+            font-size: 1.2em;
+        }
+
+        /* Есепті көрсету */
+        .problem {
+            font-size: clamp(1.4rem, 2.8vw, 2rem);
+            margin: 20px 0 25px;
+            text-align: center;
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            padding: 20px 25px;            border-radius: 16px;
+            color: var(--text-primary);
+            border: 2px solid rgba(59,130,246,0.2);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+
+        /* Сандық ось */
+        .axis-wrapper {
+            background: linear-gradient(180deg, #f8fafc, #f1f5f9);
+            border-radius: 14px;
+            padding: 20px 15px 30px;
+            margin: 15px 0 20px;
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .axis-container {
+            position: relative;
+            height: 70px;
+            margin: 25px 20px 15px;
+            border-bottom: 3px solid #475569;
+        }
+
+        .axis-container::after {
+            content: 'x';
+            position: absolute;
+            right: -20px;
+            bottom: -12px;
+            font-weight: 800;
+            font-size: 1.1em;
+            color: var(--text-secondary);
+        }
+
+        .point {
+            position: absolute;
+            bottom: -11px;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--text-primary);
+            border-radius: 50%;
+            background: white;
+            transform: translateX(-50%);
+            z-index: 3;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .point:hover { transform: translateX(-50%) scale(1.25); }
+        .point.filled { 
+            background: var(--text-primary);             box-shadow: 0 0 0 3px white, 0 0 0 6px var(--text-primary);
+        }
+
+        .label {
+            position: absolute;
+            top: 28px;
+            transform: translateX(-50%);
+            font-size: clamp(0.85rem, 1.4vw, 1rem);
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .interval-sign {
+            position: absolute;
+            top: -42px;
+            transform: translateX(-50%);
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 800;
+            cursor: pointer;
+            color: #94a3b8;
+            user-select: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: all 0.25s ease;
+            background: rgba(255,255,255,0.8);
+            border: 2px solid transparent;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .interval-sign:hover {
+            transform: translateX(-50%) scale(1.1);
+            background: white;
+            border-color: var(--accent-blue);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .interval-sign:active { transform: translateX(-50%) scale(0.95); }
+        .sign-plus { color: var(--accent-green) !important; background: #dcfce7 !important; border-color: #22c55e !important; }
+        .sign-minus { color: var(--accent-red) !important; background: #fee2e2 !important; border-color: #ef4444 !important; }
+
+        /* Статус хабарламасы */
+        .check-status {
+            font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+            text-align: center;
+            min-height: 28px;            margin: 10px 0 18px;
+            font-weight: 700;
+            padding: 8px 15px;
+            border-radius: 10px;
+            background: rgba(100,116,139,0.1);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .check-status.correct {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #166534;
+            animation: pulse 0.5s ease;
+        }
+
+        .check-status.warning {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* Жауап нұсқалары */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border-radius: 14px;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            transition: all 0.25s ease;
+            color: var(--text-primary);
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        .option::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+            background: var(--accent-blue);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .option:hover {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-color: var(--accent-blue);
+            transform: translateX(4px);
+            box-shadow: 0 4px 15px rgba(59,130,246,0.2);
+        }
+
+        .option:hover::before { opacity: 1; }
+
+        .option:active { transform: translateX(2px); }
+
+        .option.correct-ans {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0) !important;
+            border-color: var(--accent-green) !important;
+            color: #166534 !important;
+            font-weight: 700;
+            animation: correctPulse 0.4s ease;
+        }
+
+        .option.correct-ans::before {
+            background: var(--accent-green);
+            opacity: 1;
+        }
+
+        .option.wrong-ans {
+            background: linear-gradient(135deg, #fee2e2, #fecaca) !important;
+            border-color: var(--accent-red) !important;
+            color: #991b1b !important;
+            animation: shake 0.4s ease;
+        }
+
+        .option.wrong-ans::before {
+            background: var(--accent-red);
+            opacity: 1;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+
+        .option.correct-ans .option-letter { background: var(--accent-green); }
+        .option.wrong-ans .option-letter { background: var(--accent-red); }
+
+        /* Толық экран түймесі */
+        .fullscreen-btn {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, var(--accent-blue), #60a5fa);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(59,130,246,0.4);
+            transition: all 0.25s ease;
+            z-index: 100;
+        }
+
+        .fullscreen-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59,130,246,0.6);
+        }
+        .fullscreen-btn:active { transform: translateY(0); }
+
+        /* Скроллбар */
+        .main-container::-webkit-scrollbar { width: 8px; }
+        .main-container::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        .main-container::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, var(--accent-blue), #60a5fa); 
+            border-radius: 4px; 
+        }
+
+        /* Адаптивтілік */
+        @media (max-width: 1200px) {
+            .grid-container { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2rem; }
+        }
+
+        @media (max-height: 700px) {
+            .header { padding: 10px 20px; }
+            .header h1 { font-size: 1.6rem; }
+            .card { padding: 16px 20px; }
+            .problem { padding: 15px 20px; margin: 15px 0 20px; }
+            .axis-wrapper { padding: 15px 10px 25px; }
+        }
+
+        /* KaTeX теңдеулері үшін */
+        .katex { font-size: 1.15em !important; }
+        .katex-display { margin: 0 !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Толық экран түймесі -->
+    <button class="fullscreen-btn" onclick="toggleFullscreen()">
+        <span>⛶</span> Толық экран
+    </button>
+
+    <header class="header">
+        <h1>Рационал теңсіздіктер: Интерактивті алаң</h1>
+        <div class="header-subtitle">🎓 Жұптық жұмыс • Таңбалар әдісі • Интерактивті шешім</div>
+    </header>
+
+    <main class="main-container">
+        <div class="grid-container" id="game-grid"></div>
+    </main>
+
+    <script>
+        // === Есептер деректері - ӨЗГЕРТІЛМЕДІ ===
+        const quizData = [
+            { pair: 1, q: "\\frac{(x-2)(x+5)}{x-1} \\geq 0", points: [{v:-5, t:'f'}, {v:1, t:'e'}, {v:2, t:'f'}], signs: ["-", "+", "-", "+"], options: ["[-5; 1) \\cup [2; +\\infty)", "(-\\infty; -5] \\cup (1; 2]", "[-5; 2]"], correct: 0 },
+            { pair: 2, q: "\\frac{x^2-9}{x} < 0", points: [{v:-3, t:'e'}, {v:0, t:'e'}, {v:3, t:'e'}], signs: ["-", "+", "-", "+"], options: ["(-3; 0) \\cup (3; +\\infty)", "(-\\infty; -3) \\cup (0; 3)", "(-3; 3)"], correct: 1 },            { pair: 3, q: "\\frac{(x+4)^2}{x-3} \\leq 0", points: [{v:-4, t:'f'}, {v:3, t:'e'}], signs: ["-", "-", "+"], options: ["(-\\infty; 3)", "(-\\infty; 3]", "(-\\infty; 3) \\cup \\{-4\\}"], correct: 2 },
+            { pair: 4, q: "\\frac{1}{x^2-4} > 0", points: [{v:-2, t:'e'}, {v:2, t:'e'}], signs: ["+", "-", "+"], options: ["(-2; 2)", "(-\\infty; -2) \\cup (2; +\\infty)", "(-\\infty; +\\infty)"], correct: 1 },
+            { pair: 5, q: "\\frac{x(x-6)}{x+2} \\leq 0", points: [{v:-2, t:'e'}, {v:0, t:'f'}, {v:6, t:'f'}], signs: ["-", "+", "-", "+"], options: ["(-\\infty; -2) \\cup [0; 6]", "[-2; 0] \\cup [6; +\\infty)", "(-2; 0] \\cup [6; +\\infty)"], correct: 0 },
+            { pair: 6, q: "\\frac{x-5}{(x+3)^2} > 0", points: [{v:-3, t:'e'}, {v:5, t:'e'}], signs: ["-", "-", "+"], options: ["(5; +\\infty)", "(-3; 5) \\cup (5; +\\infty)", "(-\\infty; -3) \\cup (5; +\\infty)"], correct: 0 }
+        ];
+
+        let userSigns = quizData.map(d => new Array(d.points.length + 1).fill("?"));
+
+        function init() {
+            const grid = document.getElementById('game-grid');
+            
+            quizData.forEach((data, cIdx) => {
+                // Сандық осьті құру
+                let axis = '';
+                data.points.forEach(p => {
+                    let pos = ((p.v + 8) / 16) * 100;
+                    axis += `<div class="point ${p.t==='f'?'filled':''}" style="left:${pos}%" title="${p.t==='f'?'Тұйық нүкте':'Ашық нүкте'}"></div>
+                             <div class="label" style="left:${pos}%">${p.v}</div>`;
+                });
+                
+                // Таңбаларды орналастыру
+                for(let i=0; i<=data.points.length; i++) {
+                    let pos = i===0 ? 10 : i===data.points.length ? 90 : 
+                              (((data.points[i-1].v+8)/16*100) + ((data.points[i].v+8)/16*100))/2;
+                    axis += `<div class="interval-sign" id="s-${cIdx}-${i}" style="left:${pos}%" 
+                             onclick="changeSign(${cIdx}, ${i})" title="Таңбаны өзгерту">?</div>`;
+                }
+
+                // Жауап нұсқаларын құру
+                const optionsHTML = data.options.map((o, oIdx) => `
+                    <div class="option" id="opt-${cIdx}-${oIdx}" onclick="checkTest(${cIdx}, ${oIdx})">
+                        <span class="option-letter">${String.fromCharCode(65+oIdx)}</span>
+                        <span>\\( ${o} \\)</span>
+                    </div>
+                `).join('');
+
+                // Карточканы қосу
+                grid.innerHTML += `
+                    <div class="card">
+                        <span class="pair-label pair-badge">Жұп ${data.pair}</span>
+                        <div class="problem">\\[ ${data.q} \\]</div>
+                        <div class="check-status" id="fdb-${cIdx}">➡ Таңбаларды басып белгілеңіз</div>
+                        <div class="axis-wrapper">
+                            <div class="axis-container">${axis}</div>
+                        </div>
+                        <div class="options-list">
+                            ${optionsHTML}
+                        </div>
+                    </div>`;
+            });            
+            renderMath();
+        }
+
+        function renderMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "\\[", right: "\\]", display: true},
+                        {left: "$", right: "$", display: false},
+                        {left: "\\(", right: "\\)", display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function changeSign(cIdx, sIdx) {
+            const el = document.getElementById(`s-${cIdx}-${sIdx}`);
+            let current = userSigns[cIdx][sIdx];
+            let next = current === "?" ? "+" : current === "+" ? "-" : "?";
+            userSigns[cIdx][sIdx] = next;
+            
+            el.innerText = next === "?" ? "·" : next;
+            el.className = "interval-sign " + (next==='+' ? 'sign-plus' : next==='-' ? 'sign-minus' : '');
+            
+            const status = document.getElementById(`fdb-${cIdx}`);
+            if(JSON.stringify(userSigns[cIdx]) === JSON.stringify(quizData[cIdx].signs)) {
+                status.innerHTML = "✅ Керемет! Сандық ось дұрыс толтырылды!";
+                status.className = "check-status correct";
+            } else {
+                status.innerHTML = "⚠️ Таңбаларды тексеріңіз";
+                status.className = "check-status warning";
+            }
+        }
+
+        function checkTest(cIdx, oIdx) {
+            // Барлық нұсқаларды қалпына келтіру
+            const options = document.querySelectorAll(`[id^="opt-${cIdx}-"]`);
+            options.forEach(el => {
+                el.className = "option";
+                el.style.pointerEvents = "none"; // Қайта басуды болдырмау
+            });
+            
+            // Нәтижені көрсету
+            if(oIdx === quizData[cIdx].correct) {
+                document.getElementById(`opt-${cIdx}-${oIdx}`).className = "option correct-ans";
+            } else {
+                document.getElementById(`opt-${cIdx}-${oIdx}`).className = "option wrong-ans";                // Дұрыс жауапты көрсету
+                document.getElementById(`opt-${cIdx}-${quizData[cIdx].correct}`).className = "option correct-ans";
+            }
+        }
+
+        // Толық экран режимі
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Fullscreen error: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        // F пернесімен толық экран
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'f' || e.key === 'F') {
+                e.preventDefault();
+                toggleFullscreen();
+            }
+        });
+
+        // Бет жүктелгенде
+        window.addEventListener('load', () => {
+            init();
+            // KaTeX рендерингін қайта тексеру
+            setTimeout(renderMath, 100);
+        });
+
+        // Терезе өлшемі өзгергенде
+        window.addEventListener('resize', () => {
+            renderMath();
+        });
+    </script>
+</body>
+</html>
